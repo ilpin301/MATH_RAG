@@ -1,0 +1,36 @@
+# --- secrets ---
+# .env holds the live Z.ai API key and the LightRAG API key. Never commit it.
+.env
+.env.*
+!.env.example
+
+# --- the RAG store itself ---
+# Not versioned: binary-ish JSON that changes on every ingest, backed up to Drive via
+# rag_sync.ps1 instead. Qdrant vectors live in a docker volume,
+# so they are not under data/ at all - rag_sync.ps1 snapshots them over the API.
+/lightrag/data/
+/lightrag/LOG/
+/lightrag/ingest_list.txt
+/lightrag/keepawake.pid
+
+# --- corpus ---
+# IN/ and FOUND/ are NOT tracked - the textbook is copyrighted.
+/IN/
+/FOUND/
+*.rar
+
+# --- run artifacts ---
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.cache/
+.playwright-mcp/
+.obsidian/
+.trash/
+
+# --- editor / script backups ---
+*.bak
+*.bak-*
+*.bak.*

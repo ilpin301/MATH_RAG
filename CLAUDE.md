@@ -1,0 +1,97 @@
+# MATH_RAG
+
+German-language LightRAG base for mathematics. First source: `Mathematik_Buch.pdf` (247 pages, LaTeX/dvips,
+text layer, no raster images, vector plots; pre-sliced into chapters under `IN\Mathematik_Buch.pdf\`).
+Filenames may carry umlauts: paths always UTF-8.
+
+## RAG Ingest Rules
+- **One SOURCE per ingest run.** If `IN\` has several new files, ingest them one at a time:
+  full cycle per source (probe, launch, verify, error-correction pass, cleanup, ledger, memory),
+  and only then start the next. Never batch several sources into one list file - a failure then
+  cannot be attributed and the delete/re-ingest repair costs minutes per document. Slices of ONE
+  source still go in ONE run. A failed or lossy source STOPS the queue; report and wait.
+- **Issue in a run: keep everything, describe, ask.** An issue means any of: LLM output format error, `Using regex fallback`, `EQUATION_FALLBACK`, `Error generating`, `RetryError`, any `ERROR` line, `Traceback`, `ABORT`, `STALE parse cache`, `QUOTA_CHECK_FAILED`, `Worker timeout`, a failed run or failed check, or anything else unexpected, even if self-healed. Then delete nothing: LLM response cache, VLM caption cache, `merged_ingest`, `mineru_output`, run logs, `lightrag\LOG\CLEAN_PENDING.txt`. First tell the user what happened (counts, affected chunks, what is actually missing from the graph), ask what to do, and act only on the answer. After an approved cleanup, delete only what was approved, then remove `CLEAN_PENDING.txt`. The queue stops until answered, while the Drive push and its verification still run, because a backup deletes nothing. This overrides every cleanup step in this file and in any skill. Why: 2026-11-30 MATH_RAG, caches and run log were deleted although 63 format-error lines were open, so about half of the dropped records could no longer be checked.
+- **After each source, `rag_sync.ps1 push -WaitUpload` before the next one launches.** The per-source
+  cleanup is not done until that push succeeds AND the cloud check below says VERIFIED. If `J:` is missing, Google Drive is not
+  running - start `GoogleDriveFS.exe` (newest version folder under
+  `C:\Program Files\Google\Drive File Stream` that contains it - not `Drivers`, which sorts last by name), wait for `J:\My Drive` to appear, then push.
+  Native PowerShell only. A failed push stops the queue, same as a failed ingest.
+  `-WaitUpload` waits up to 1 h for the cloud upload: exit 0 = `rag_sync.ps1 status` confirmed the cloud upload, exit 4 = copied to `J:` but cloud NOT confirmed (keep keepawake and GoogleDriveFS on, stop the queue, report); run it as a background command (the foreground tool cap is 10 min) and read its exit code when the notification arrives.
+- **Start Google Drive at the START of a run** (not right before the push) so it warms up while the ingest
+  runs. Before `rag_sync.ps1 push`, if `GoogleDriveFS` has been up < 5 min, wait until it has been up 5 min.
+  Why: 2026-09-29 a cold-started Drive (~1 min before the push) made the `Copy-Item` overwrite of
+  `rag_storage.tgz` on the streaming mount block >4 min while Drive fetched the old ~1 GB archive; warm
+  pushes do not download. Evidence is correlation, cause not proven.
+- **After launching Google Drive, wait 3 min and check that `J:` exists; if not, wait another 3 min and check again.** Check from native PowerShell (`Test-Path 'J:\My Drive'`), never Git Bash. Polling inside each 3-min window and stopping as soon as `J:\My Drive` appears is fine. If `J:` is still absent after the second 3-min window (6 min total), do NOT push or continue: say so in the dialog AND send a Telegram message with `python "$env:USERPROFILE\.claude\skills\il-tg-notify\scripts\tg_send.py" "Google Drive: J: did not appear 6 min after launch - <this base name>"`. This is a standing rule: no user 'tg me' is needed. Then stop the queue and wait for the user.
+- **keepawake runs from the start of the run until the backup is VERIFIED in Google's cloud.** Start
+  `lightrag\keepawake.ps1` before anything else; the push runs under it. Confirm it registered with `powercfg /requests`, which
+  must show `SYSTEM: [PROCESS] ...pwsh.exe`; `None.` means the block is NOT active and the run must not
+  start. A plain `rag_sync.ps1 push` (no `-WaitUpload`) exits 1 = PENDING right after copying to the local `J:` mount; never call that 'backed up' and never read the tool's 'completed' notice as backup done. With `-WaitUpload`, exit 0 still needs the independent cloud check below. VERIFIED = the cloud
+  `rag_storage.tgz` in this base's Drive folder (Google Drive MCP, filter by the folder's `parentId`, one
+  archive per base) has `fileSize` equal to the local file AND `modifiedTime` after the push started.
+  Not yet: keep keepawake and GoogleDriveFS up, re-check every ~5 min, give up after 60 min and report.
+  Only then stop keepawake and let the next source start (il-rag-ingest Step 8).
+  Why: 2026-10-22 keepawake was stopped before the push; Windows slept mid-push (Kernel-Power 42, System
+  Idle), and "push OK" was reported while the cloud still held the previous day's archive. 2026-11-11: a plain push exited 1 (PENDING) while the harness reported 'completed (exit code 0)' from the following command, so `-WaitUpload` is now mandatory.
+- **Ollama runs headless only: hidden `ollama serve`, NEVER the desktop app (`ollama app.exe`).** Before any
+  ingest check `http://127.0.0.1:11434/api/version` first; if it does not answer, start it without asking,
+  then wait until that URL answers:
+  `if (-not (curl.exe -s http://127.0.0.1:11434/api/version)) { $o=(Get-Command ollama -ErrorAction SilentlyContinue).Source; if (-not $o) { $o="$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" }; Start-Process $o -ArgumentList 'serve' -WindowStyle Hidden }`
+- Always launch ingests via the ragkit launcher, detached, never inline:
+  `& $env:RAGKIT_HOME\ingest.ps1 -Root <this base> -ListFile <utf8 list>`. It produces
+  `lightrag\LOG\ingest_run.log`, which progress checks depend on, and it owns `docker compose`
+  `stop`/`start` - do not stop the container yourself.
+- `-ListFile` is mandatory and always UTF-8. Never pass PDF paths as bare process arguments: a
+  non-ASCII filename mangles through the ANSI codepage and the ingest silently targets the wrong
+  file.
+- Delete/wipe `ingest_run.log` ONLY after the run reports `EXITCODE=0`, never before the run starts.
+  On success the launcher archives it as `ingest_run.<stamp>.ok.log`; that archive is the input to
+  the error-correction pass and must survive until the pass reports zero permanent losses.
+- Probe every PDF before routing: use full image detection (embedded images AND vector figures),
+  not just `page.get_images()`. Image-heavy → MinerU/VLM path; text-only → text path.
+- Slice PDFs over the MinerU size/page limit before ingest; delete slice PDFs only after all slices
+  are confirmed processed. For a single source over 10 pages prefer `ingest.ps1 -Merged -Pages 10`,
+  which inserts ONE document and leaves no slice files to clean up.
+- **After a verified source, delete its parse artifacts** with
+  `python $env:RAGKIT_HOME\ingest_merged.py --cleanup "<source.pdf>" --apply` (`RAGBASE_ROOT` set; drop
+  `--apply` for a dry run). It removes `merged_ingest\<work_key>` and `mineru_output\<work_key>__p*`
+  (work_key = 30-char stem prefix + hash of the full stem; plain `<source-stem>*` globs never match).
+  The launcher now does this (plus both cache files) automatically on a clean success (ragkit
+  `ingest.ps1` AUTO-CLEAN); manual `--cleanup` remains for a skipped/failed case, allowed only after the user approves. It keeps everything and writes `lightrag\LOG\CLEAN_PENDING.txt` when the log shows an issue.
+  They go **together**, and only once the source passed
+  verification and is written to the ledger. `merged_ingest\<src>\parsed\*.json` is the resume cache and
+  its `img_path` entries point into `mineru_output`: delete one without the other and a resumed run
+  replays a parse cache whose images are gone, so every image caption fails while the run still exits 0.
+  Never touch either for a source still in flight or stuck `handling` - that pair is what lets a
+  quota-stopped run skip MinerU on relaunch. Left alone they grow without bound: 152 MB across the three
+  bases by 2026-09-16.
+- **Fresh source = no `cached:` lines.** On the FIRST launch of a source the run log must contain
+  `parsing ...` lines and never `cached:` (legitimate only on a resume after a quota stop/crash). A
+  `cached:` line on a fresh source, or a `STALE parse cache` line, means stop and inspect before trusting
+  `EXITCODE=0`. Why: 2026-10-20 a truncated-stem collision made the 201-210 ingest replay the 183-200
+  parse; fixed by `work_key` + `source.sha256` in ragkit.
+- Record every ingested SOURCE in `lightrag\INGESTED_SOURCES.txt`, not the slice names.
+- Verify every ingest with: doc count delta, graph node delta, vector sanity check, one targeted
+  query, and the permanent-loss grep over the archived log.
+
+## This base
+- Server `math_rag-lightrag-1`, port `9625`, `COMPOSE_PROJECT_NAME=math_rag` in
+  `lightrag\.env`.
+- Vectors: Qdrant container `math_rag-qdrant-1` on `127.0.0.1:6337` when
+  `LIGHTRAG_VECTOR_STORAGE=QdrantVectorDBStorage` in `lightrag\.env`; nano JSON `vdb_*.json` under
+  `lightrag\data\rag_storage\` otherwise. Check which one this base uses before trusting any vector
+  advice - the two have nothing in common.
+- **Host-side URLs must be `127.0.0.1`, never `localhost`.** localhost resolves to `::1` first and
+  the failed IPv6 attempt costs ~2 s per request - it looks like slow throughput, not a DNS problem.
+- The tooling lives in the ragkit repo, not here: `rag_ingest.py`, `ingest_merged.py`,
+  `check_vectors.py`, `ingest_triage.py` and the launcher are all under `$env:RAGKIT_HOME`.
+  `lightrag\` here is a plain data directory, not a clone of hkuds/lightrag.
+- The store (`lightrag\data\rag_storage\`) is NOT in git. Never `git add -A` here.
+- `IN\` and `FOUND\` hold a copyrighted textbook - never commit or push them.
+- Math pages go the MinerU route: formulas garble in the Computer Modern text layer.
+- Host ingest (`%RAGKIT_HOME%\rag_ingest.py`) reads `LLM_MODEL` and `VLM_LLM_MODEL` from each base's
+- SUMMARY_LANGUAGE=English (2026-11-29, user decision: same as the other RAG bases). Chapter 1 (Mathematik_Buch-010-054) was ingested while it was German; changing the setting does not translate existing entries, needs re-ingest. Parse mode stays auto.
+  `lightrag\.env` (fallback `glm-5.3` / `glm-4.5v`), the same values the server uses.
+  Decision 2026-11-29: MATH_RAG extracts with `glm-5.4` on host and server, default reasoning effort (not sent);
+  VLM stays `glm-4.5v` (revisit: not on the Coding Plan supported list). Other bases stay `glm-5.3`, so one
+  graph is not extracted by two models. The change was made in ragkit and is uncommitted.
