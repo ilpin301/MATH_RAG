@@ -12,3 +12,5 @@ Mathematik_Buch-094-116.pdf
 Mathematik_Buch-117-139.pdf
 # 2026-12-02: chapter 7 (printed range 140-170, 31 PDF pages), ingested merged as one doc, 175 chunks. Remaining chapters in FOUND\Mathematik_Buch\ are NOT ingested. Mathematik_Buch.pdf as a whole is NOT done.
 Mathematik_Buch-140-170.pdf
+# 2026-12-03: chapter 8 (printed range 171-206, 36 PDF pages), ingested merged as one doc, 169 chunks. Remaining chapters in FOUND\Mathematik_Buch\ are NOT ingested. Mathematik_Buch.pdf as a whole is NOT done.
+Mathematik_Buch-171-206.pdf
