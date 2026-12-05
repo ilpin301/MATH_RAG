@@ -20,3 +20,5 @@ Mathematik_Buch-207-213.pdf
 Mathematik_Buch-214-232.pdf
 # 2026-12-05: chapter 11 (printed range 233-241, 9 PDF pages), ingested merged as one doc, 46 chunks. Page 242 (Literaturverzeichnis) is NOT yet ingested. Mathematik_Buch.pdf as a whole is NOT done.
 Mathematik_Buch-233-241.pdf
+# 2026-12-05: page 242 (Literaturverzeichnis, 1 PDF page), ingested merged as one doc, 1 chunk. All 12 chapter files in IN\ (printed range 010-242) are now ingested; pages of Mathematik_Buch.pdf outside that range are in no chapter file and are NOT ingested.
+Mathematik_Buch-242-242.pdf
