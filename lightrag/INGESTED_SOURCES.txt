@@ -22,3 +22,5 @@ Mathematik_Buch-214-232.pdf
 Mathematik_Buch-233-241.pdf
 # 2026-12-05: page 242 (Literaturverzeichnis, 1 PDF page), ingested merged as one doc, 1 chunk. All 12 chapter files in IN\ (printed range 010-242) are now ingested; pages of Mathematik_Buch.pdf outside that range are in no chapter file and are NOT ingested.
 Mathematik_Buch-242-242.pdf
+# 2026-12-08: example exam WiSe2024 with solutions, transcribed from screenshots to Markdown+LaTeX (FOUND\Klausur_md\), uploaded directly to the server (user approved, not via ragkit launcher), 1 doc, 28 chunks.
+Klausur_WiSe2024.md
