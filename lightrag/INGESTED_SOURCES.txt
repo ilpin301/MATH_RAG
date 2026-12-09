@@ -26,3 +26,5 @@ Mathematik_Buch-242-242.pdf
 Klausur_WiSe2024.md
 # 2026-12-08: example exam WiSe2025 (blank, no solutions), transcribed from screenshots to Markdown+LaTeX (FOUND\Klausur_md\), uploaded directly to the server (user approved, not via ragkit launcher), 1 doc, 11 chunks. First attempt failed on z.ai 429; retry clean.
 Klausur_WiSe2025.md
+# 2026-12-09: lecture slides Math3-01-2026.pdf (Mathematik 3 Foliensatz 1, 19 PDF pages), ingested merged as one doc, 53 chunks. First attempt failed (control char in graphml, fixed in ragkit 141977e), store restored from backup and re-ingested. Math3-02 to Math3-10 in IN\Vorlesungsmaterialien\ are NOT ingested.
+Math3-01-2026.pdf
