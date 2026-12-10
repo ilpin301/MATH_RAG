@@ -30,3 +30,5 @@ Klausur_WiSe2025.md
 Math3-01-2026.pdf
 # 2026-12-09: lecture slides Math3-02-2026.pdf (Mathematik 3 Foliensatz 2, 22 PDF pages), ingested merged as one doc, 57 chunks. Math3-03 to Math3-10 in IN\Vorlesungsmaterialien\ are NOT ingested.
 Math3-02-2026.pdf
+# 2026-12-10: lecture slides Math3-03-2026.pdf (Mathematik 3 Foliensatz 3, 13 PDF pages), ingested merged as one doc, 37 chunks. Math3-04 to Math3-10 in IN\Vorlesungsmaterialien\ are NOT ingested.
+Math3-03-2026.pdf
