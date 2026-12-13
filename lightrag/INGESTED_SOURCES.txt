@@ -44,3 +44,5 @@ Math3-07-2026.pdf
 Math3-08-2026.pdf
 # 2026-12-13: lecture slides Math3-09-2026.pdf (Mathematik 3 Foliensatz 9, 34 PDF pages), ingested merged as one doc, 108 chunks. Math3-10 in IN\Vorlesungsmaterialien\ is NOT ingested.
 Math3-09-2026.pdf
+# 2026-12-13: lecture slides Math3-10-2026.pdf (Mathematik 3 Foliensatz 10, 30 PDF pages), ingested merged as one doc, 85 chunks. All ten decks Math3-01 to Math3-10 are now ingested.
+Math3-10-2026.pdf
