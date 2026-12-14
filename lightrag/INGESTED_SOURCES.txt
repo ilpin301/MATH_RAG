@@ -46,3 +46,5 @@ Math3-08-2026.pdf
 Math3-09-2026.pdf
 # 2026-12-13: lecture slides Math3-10-2026.pdf (Mathematik 3 Foliensatz 10, 30 PDF pages), ingested merged as one doc, 85 chunks. All ten decks Math3-01 to Math3-10 are now ingested.
 Math3-10-2026.pdf
+# 2026-12-14: exercise sheet HM3WS26_UB0_mitLoesungen.pdf (Mathematik III Uebungsblatt 0 with solutions, IN\Übungsblätter\, 4 PDF pages), ingested merged as one doc, 27 chunks. Other sheets in IN\Übungsblätter\ are NOT ingested.
+HM3WS26_UB0_mitLoesungen.pdf
