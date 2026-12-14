@@ -50,3 +50,5 @@ Math3-10-2026.pdf
 HM3WS26_UB0_mitLoesungen.pdf
 # 2026-12-14: uebung3.pdf is the same exercise sheet as HM3WS26-ABH_mit_Loesungen.pdf (Blatt 3, older compile with ?? refs); skipped by user decision, NOT ingested.
 uebung3.pdf
+# 2026-12-14: exercise sheet Blatt_1_LSG.pdf (Mathematik III Uebungsblatt 1 with solutions, IN\Übungsblätter\, 10 PDF pages), ingested merged as one doc, 82 chunks. HM3WS26-UB2 and HM3WS26-ABH sheets are NOT ingested; uebung3 skipped.
+Blatt_1_LSG.pdf
