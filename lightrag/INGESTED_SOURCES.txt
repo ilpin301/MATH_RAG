@@ -48,3 +48,5 @@ Math3-09-2026.pdf
 Math3-10-2026.pdf
 # 2026-12-14: exercise sheet HM3WS26_UB0_mitLoesungen.pdf (Mathematik III Uebungsblatt 0 with solutions, IN\Übungsblätter\, 4 PDF pages), ingested merged as one doc, 27 chunks. Other sheets in IN\Übungsblätter\ are NOT ingested.
 HM3WS26_UB0_mitLoesungen.pdf
+# 2026-12-14: uebung3.pdf is the same exercise sheet as HM3WS26-ABH_mit_Loesungen.pdf (Blatt 3, older compile with ?? refs); skipped by user decision, NOT ingested.
+uebung3.pdf
