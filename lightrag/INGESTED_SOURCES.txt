@@ -54,3 +54,5 @@ uebung3.pdf
 Blatt_1_LSG.pdf
 # 2026-12-16: exercise sheet HM3WS26-UB2_ABH_mit_Loesungen.pdf (Mathematik III Uebungsblatt 2 with solutions, IN\Übungsblätter\, 18 PDF pages), ingested merged as one doc, 169 chunks. HM3WS26-ABH_mit_Loesungen.pdf is NOT ingested; uebung3 skipped.
 HM3WS26-UB2_ABH_mit_Loesungen.pdf
+# 2026-12-17: exercise sheet HM3WS26-ABH_mit_Loesungen.pdf (Mathematik III Uebungsblatt 3 with solutions, IN\Uebungsblaetter folder, 14 PDF pages), ingested merged as one doc, 117 chunks. All sheets in that folder are now ingested; uebung3.pdf skipped (same sheet as Blatt 3).
+HM3WS26-ABH_mit_Loesungen.pdf
