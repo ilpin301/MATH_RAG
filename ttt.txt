@@ -1,0 +1,1 @@
+Main source: LightRAG base in this folder (lightrag-query). Use it to find material, then check every formula and theorem against the PDF in IN\ and cite the page.
